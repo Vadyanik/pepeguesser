@@ -1,0 +1,8 @@
+node_modules/
+/data/
+/assets-built/
+/mod/build/
+/mod/.gradle/
+/mod/run/
+*.class
+/dist/

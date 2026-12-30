@@ -1,0 +1,15 @@
+{
+	"pepeguesser.update": "Oh no, your Pepeguesser is out of date! You have %s, but %s is out. Please update:",
+	"pepeguesser.update.link": "[Download]",
+	"pepeguesser.intro": "Pepeguesser will send the PepeLand chunks saved by Bobby, along with your nickname, to %s. It starts in a minute. To turn it off: /pepeguesser off",
+	"pepeguesser.on": "Chunk sharing is on",
+	"pepeguesser.off": "Chunk sharing is off",
+	"pepeguesser.world": "This world: %s",
+	"pepeguesser.world.unknown": "not detected yet",
+	"pepeguesser.sent": "Sent since launch: %s. In queue: %s",
+	"pepeguesser.state.idle": "Everything is sent",
+	"pepeguesser.state.waiting": "Starts after you join PepeLand",
+	"pepeguesser.state.working": "Sending chunks",
+	"pepeguesser.state.refused": "The server refused: %s",
+	"pepeguesser.state.offline": "The site is unavailable, will retry later"
+}

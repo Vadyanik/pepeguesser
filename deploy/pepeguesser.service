@@ -1,0 +1,24 @@
+[Unit]
+Description=Pepeguesser: GeoGuessr по чанкам PepeLand
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pepeguesser
+Group=pepeguesser
+WorkingDirectory=/opt/apps/pepeguesser
+Environment=PORT=8810 HOST=127.0.0.1 DATA_DIR=/var/lib/pepeguesser NODE_NO_WARNINGS=1
+ExecStart=/usr/bin/node server/index.js
+Restart=on-failure
+RestartSec=5
+StateDirectory=pepeguesser
+MemoryMax=1200M
+CPUWeight=50
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

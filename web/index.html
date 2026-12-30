@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pepeguesser</title>
+<meta name="description" content="Угадайте место на карте PepeLand по виду вокруг. Карту собирают сами игроки.">
+<meta name="theme-color" content="#1b1b1b">
+<link rel="icon" href="/icon.png">
+<link rel="preload" href="/minecraft.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/js/main.js"></script>
+</head>
+<body data-screen="home">
+<canvas id="view" aria-label="Вид из точки на карте. Тяните мышью или жмите стрелки, чтобы осмотреться"></canvas>
+
+<main id="home">
+  <h1><img src="/logo.svg" alt="Pepeguesser"><span id="splash" aria-hidden="true"></span></h1>
+  <nav>
+    <button id="play">Одиночная игра</button>
+    <button id="net">Сетевая игра</button>
+    <button id="how">Добавить свои чанки</button>
+    <div class="pair"><button id="top">Лидеры</button><button id="name">Выбрать ник</button></div>
+  </nav>
+  <p class="corner" id="stats"></p><p class="corner right">Не является официальным сервисом PepeLand</p>
+</main>
+
+<section id="worldsScreen" class="menu" aria-labelledby="worldsTitle">
+  <h2 id="worldsTitle">Выбор мира</h2>
+  <div class="list" id="worlds"></div>
+  <footer><button id="worldsAll">Все миры</button><button id="worldsBack">Назад</button></footer>
+</section>
+
+<section id="single" class="menu" aria-labelledby="singleTitle">
+  <h2 id="singleTitle">Новая игра</h2>
+  <div class="list text form">
+    <div class="pair"><button id="sMode"></button><button id="sTime"></button></div>
+    <button id="sWorld"></button>
+    <p id="sAbout"></p>
+    <button id="sDaily">Испытание дня</button>
+    <p id="sDailyAbout"></p>
+  </div>
+  <footer><button id="sPlay">Играть</button><button id="sBack">Назад</button></footer>
+</section>
+
+<section id="netScreen" class="menu" aria-labelledby="netTitle">
+  <h2 id="netTitle">Сетевая игра</h2>
+  <div class="list text form">
+    <button id="nMatch">Найти соперника</button>
+    <p>Дуэль один на один на рейтинг. У каждого 10 сердец. Кто угадал хуже, теряет здоровье.</p>
+    <button id="nCreate">Создать комнату</button>
+    <p>До 12 игроков по ссылке или коду. Режим, время и мир выбирает хозяин.</p>
+    <form id="joinForm" class="pair"><input id="code" class="field" placeholder="Код комнаты" aria-label="Код комнаты" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60"><button>Войти</button></form>
+    <p id="netNote" class="bad" role="alert"></p>
+  </div>
+  <footer><button id="nBack">Назад</button></footer>
+</section>
+
+<section id="search" class="menu" role="status"><h2>Ищем соперника</h2><p>Игра начнётся сама, как только кто-нибудь найдётся.</p><button id="searchCancel">Отмена</button></section>
+
+<section id="lobby" class="menu" aria-labelledby="rTitle">
+  <h2 id="rTitle"></h2>
+  <div class="list text form">
+    <ul id="rPlayers" class="players"></ul>
+    <p id="rNote"></p>
+    <button id="rCopy">Скопировать ссылку</button>
+    <div class="pair"><button id="rMode"></button><button id="rTime"></button></div>
+    <div class="pair"><button id="rWorld"></button><button id="rRounds"></button></div>
+    <p id="rAbout"></p>
+  </div>
+  <footer><button id="rStart"></button><button id="rLeave">Выйти</button></footer>
+</section>
+
+<section id="leaders" class="menu" aria-labelledby="topTitle">
+  <h2 id="topTitle">Лидеры</h2>
+  <div class="tabs" id="boards"></div>
+  <div class="list"><p id="boardAbout"></p><ol id="board"></ol></div>
+  <footer><button id="topBack">Назад</button></footer>
+</section>
+
+<div id="hud">
+  <div class="boss"><span id="roundNo"></span><div class="bar yellow"><i id="roundBar"></i></div></div>
+  <button id="quit">Меню</button>
+  <ul id="foes" class="players"></ul>
+  <i class="crosshair"></i>
+  <div class="status"><span id="facing"></span><div class="slot"><i id="compass"></i></div><b class="level" id="total" title="Очки за игру"></b><div class="bar xp"><i id="totalBar"></i></div></div>
+</div>
+
+<section id="panel" aria-label="Карта">
+  <div class="tabs" id="tabs"></div><div class="tabs" id="subs"></div>
+  <div class="paper"><canvas id="map"></canvas><div class="zoom"><button id="zin" aria-label="Приблизить">+</button><button id="zout" aria-label="Отдалить">-</button></div></div>
+  <button id="guess" disabled>Поставьте флажок</button>
+</section>
+<button id="mapToggle">Карта</button>
+
+<section id="pause" class="menu" hidden><h2>Игра приостановлена</h2><nav><button id="resume">Вернуться к игре</button><button id="leave">Выйти в главное меню</button></nav></section>
+
+<section id="result" class="menu" aria-live="polite">
+  <div class="paper"><canvas id="rmap"></canvas></div>
+  <div class="verdict"><p id="where"></p><div class="score"><b class="level" id="pts"></b><div class="bar xp"><i id="ptsBar"></i></div></div><ul id="standings" class="players"></ul><div class="go"><button id="next"></button><button id="stop" hidden>Закончить игру</button></div></div>
+</section>
+
+<section id="final" class="menu">
+  <h2 id="finalTitle">Игра окончена</h2>
+  <div class="list"><div class="score"><b class="level" id="sum"></b><div class="bar xp"><i id="sumBar"></i></div><p id="sumText"></p></div><button id="finalHint" hidden>Выберите ник, чтобы попасть в таблицу лидеров</button><ol id="rounds"></ol></div>
+  <footer><button id="again">Сыграть ещё</button><button id="toHome">В главное меню</button></footer>
+</section>
+
+<section id="mod" class="menu" aria-labelledby="modTitle">
+  <h2 id="modTitle">Добавить свои чанки</h2>
+  <div class="list text">
+    <p>Карта собрана из мест, где побывали игроки. Мод берёт чанки, которые сохранил Bobby, и отправляет их сюда. Через пару минут новая территория появляется на карте и в раундах.</p>
+    <ol>
+      <li>Установите Fabric 26.3, Fabric API и Bobby.</li>
+      <li>Скачайте мод и положите его в папку mods.</li>
+      <li>Зайдите на PepeLand. Всё, что Bobby уже запомнил, отправится само.</li>
+    </ol>
+    <a class="button" href="/pepeguesser.jar" download>Скачать мод</a>
+    <p>Отправляются блоки, биомы, освещение и ваш ник. Содержимое сундуков, тексты табличек и чанки с других серверов остаются у вас. Выключить отправку можно командой <code>/pepeguesser off</code>.</p>
+    <h3>Кто открыл карту</h3>
+    <ul id="people"></ul>
+  </div>
+  <footer><button id="modBack">Назад</button></footer>
+</section>
+
+<div id="loading" class="menu" role="status"><p id="loadText">Загрузка мира</p><p id="loadPct"></p><canvas id="grid" width="23" height="23"></canvas></div>
+<form id="nickForm"><div id="nick" class="menu" role="dialog" aria-modal="true" aria-labelledby="nickTitle" hidden><h2 id="nickTitle">Ваш ник</h2><input id="nickField" class="field" aria-labelledby="nickTitle" aria-describedby="nickNote" autocomplete="nickname" spellcheck="false" maxlength="16"><p id="nickNote"></p><div class="pair"><button id="nickSave">Готово</button><button id="nickCancel" type="button">Отмена</button></div></div></form>
+<div id="error" class="menu" role="alert" hidden><h2>Не получилось загрузить</h2><p></p><button>Попробовать снова</button></div>
+</body>
+</html>

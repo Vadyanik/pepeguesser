@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "dev.vadyanik.pepeguesser.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["BiomeManagerAccessor", "PlayerTabOverlayAccessor"],
+	"injectors": { "defaultRequire": 1 }
+}

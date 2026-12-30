@@ -1,0 +1,13 @@
+{
+  "name": "pepeguesser",
+  "version": "1.0.0",
+  "description": "GeoGuessr по чанкам PepeLand",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.15" },
+  "scripts": {
+    "assets": "node tools/build-assets.mjs",
+    "start": "node server/index.js",
+    "test": "node --test server/server.test.js"
+  }
+}

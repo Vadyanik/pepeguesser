@@ -1,0 +1,15 @@
+{
+	"pepeguesser.update": "Ох блин, вы не обновили Pepeguesser! У вас %s, а уже вышла %s. Обновите, пожалуйста:",
+	"pepeguesser.update.link": "[Скачать]",
+	"pepeguesser.intro": "Pepeguesser будет отправлять чанки, которые сохранил Bobby на PepeLand, и ваш ник на %s. Начнём через минуту. Выключить: /pepeguesser off",
+	"pepeguesser.on": "Отправка чанков включена",
+	"pepeguesser.off": "Отправка чанков выключена",
+	"pepeguesser.world": "Этот мир: %s",
+	"pepeguesser.world.unknown": "ещё не определён",
+	"pepeguesser.sent": "Отправлено с запуска: %s. В очереди: %s",
+	"pepeguesser.state.idle": "Всё отправлено",
+	"pepeguesser.state.waiting": "Начнём после входа на PepeLand",
+	"pepeguesser.state.working": "Отправляем чанки",
+	"pepeguesser.state.refused": "Сервер отказал: %s",
+	"pepeguesser.state.offline": "Сайт недоступен, попробуем позже"
+}

@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "pepeguesser",
+	"version": "${version}",
+	"name": "Pepeguesser",
+	"description": "Отправляет чанки PepeLand, сохранённые Bobby, на карту игры Pepeguesser.",
+	"authors": ["vadyanik"],
+	"contact": { "homepage": "https://pepeguesser.vadyanik.me" },
+	"icon": "assets/pepeguesser/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.vadyanik.pepeguesser.Pepeguesser"]
+	},
+	"mixins": ["pepeguesser.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"java": ">=25",
+		"minecraft": ">=26.3 <26.4-",
+		"fabric-api": "*",
+		"bobby": "*"
+	}
+}

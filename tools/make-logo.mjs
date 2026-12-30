@@ -1,0 +1,14 @@
+// Логотип: блочные буквы с подошвой, как на титульном экране. node tools/make-logo.mjs
+import fs from 'node:fs';
+const L = { P: '11111 10001 11111 10000 10000', E: '11111 10000 11110 10000 11111', G: '11111 10000 10111 10001 11111', U: '10001 10001 10001 10001 11111', S: '11111 10000 11111 00001 11111', R: '11111 10001 11110 10010 10011' };
+const W = 11, H = 17, word = 'PEPEGUESSER', total = word.length * 6 * W - W, mid = total / 2, top = 0, bot = 5 * H;
+// вверху буквы чуть уже: взгляд снизу. Подошва уходит вниз и сужается
+const P = (x, y) => [mid + (x - mid) * (0.93 + 0.07 * (y / bot)), y], Q = (x, y) => { const [a] = P(x, y); return [mid + (a - mid) * 0.965, y + 17]; };
+const pt = (a) => a.map((v) => v.map((n) => n.toFixed(2)).join(',')).join(' ');
+let cells = []; [...word].forEach((c, i) => L[c].split(' ').forEach((row, j) => { for (const m of row.matchAll(/1+/g)) cells.push([i * 6 * W + m.index * W, j * H, i * 6 * W + (m.index + m[0].length) * W, (j + 1) * H, i, j]); }));
+const front = cells.map(([a, b, c, d]) => pt([P(a, b), P(c, b), P(c, d), P(a, d)])), sole = [];
+for (const [a, b, c, d] of cells) { sole.push([pt([P(a, d), P(c, d), Q(c, d), Q(a, d)]), 0]); sole.push([pt([P(a, b), P(a, d), Q(a, d), Q(a, b)]), 1]); sole.push([pt([P(c, b), P(c, d), Q(c, d), Q(c, b)]), 1]); }
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, cracks = [];
+for (const [a, b, c] of cells) if (rnd() < 0.5) { const x = a + rnd() * (c - a - W * 0.6), y = b + 4 + rnd() * 8, w = Math.min(c - x, 5 + rnd() * 14); cracks.push([pt([P(x, y), P(x + w, y), P(x + w, y + 1.4), P(x, y + 1.4)]), '#8d8480'], [pt([P(x, y + 1.4), P(x + w, y + 1.4), P(x + w, y + 2.6), P(x, y + 2.6)]), '#e9e2de']); if (rnd() < 0.6) cracks.push([pt([P(x, y), P(x + 1.4, y), P(x + 1.4, Math.min(y + 8, b + H)), P(x, Math.min(y + 8, b + H))]), '#8d8480']); }
+const shape = (l, a) => l.map((p) => `<polygon points="${p}" ${a}/>`).join('');
+fs.writeFileSync('web/logo.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -7 ${total + 16} ${bot + 32}"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="${bot}"><stop offset="0" stop-color="#d6ccc8"/><stop offset="1" stop-color="#a89d99"/></linearGradient><linearGradient id="d" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${bot - 6}" y2="${bot + 17}"><stop offset="0" stop-color="#4a4341"/><stop offset="1" stop-color="#2b2625"/></linearGradient></defs><g stroke="#000" stroke-width="9" stroke-linejoin="miter" stroke-miterlimit="1.6">${shape([...front, ...sole.map((s) => s[0])], '')}</g>${sole.filter((s) => s[1]).map(([p]) => `<polygon points="${p}" fill="#2b2625"/>`).join('')}${sole.filter((s) => !s[1]).map(([p]) => `<polygon points="${p}" fill="url(#d)"/>`).join('')}${shape(front, 'fill="url(#g)" stroke="url(#g)" stroke-width=".5"')}${cracks.map(([p, c]) => `<polygon points="${p}" fill="${c}"/>`).join('')}</svg>`);
