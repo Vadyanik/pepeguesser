@@ -54,14 +54,14 @@ function groups(playable) {
 function thumbs() { for (const b of document.querySelectorAll('.world')) b.map.refit(), b.map.redraw(); }
 function lists() {
   $('stats').textContent = `На карте ${chunks(info.worlds.reduce((a, w) => a + w.chunks, 0))}`;
-  const row = (w) => {
+  const row = (w, full) => {
     const b = el('button', 'world'), c = el('canvas'), d = el('div'); b.disabled = !w.playable;
-    d.append(el('b', '', w.sub ?? w.name), el('span', '', chunks(w.chunks)), el('span', '', !w.playable ? 'Пока мало чанков для игры' : w.sub === 'Мир артов' ? 'Карты и арты игроков' : w.sky ? 'Верхний мир' : 'Незер'));
+    d.append(el('b', '', full === true ? w.name : w.sub ?? w.name), el('span', '', chunks(w.chunks)), el('span', '', !w.playable ? 'Пока мало чанков для игры' : w.sub === 'Мир артов' ? 'Карты и арты игроков' : w.sky ? 'Верхний мир' : 'Незер'));
     b.append(c, d); b.onclick = () => picked(w.id); b.map = new WorldMap(c, { interactive: false }); b.map.setWorld(w); b.map.fit(w.islands[0], 1.12); return b;
   };
   $('worlds').replaceChildren(...groups(false).map((g) => {
-    const box = el('div', 'group'), more = el('button', 'more'), inner = el('div', 'inner'); box.append(row(g.head ?? g.subs[0])); const subs = g.head ? g.subs : g.subs.slice(1); if (!subs.length) return box;
-    inner.hidden = true; inner.append(...subs.map(row)); more.append(el('i', '', '>')); more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-label', `Другие измерения: ${g.name}`); more.title = subs.map((w) => w.sub).join(', ');
+    const box = el('div', 'group'), more = el('button', 'more'), inner = el('div', 'inner'); box.append(row(g.head ?? g.subs[0], !g.head)); const subs = g.head ? g.subs : g.subs.slice(1); if (!subs.length) return box;
+    inner.hidden = true; inner.append(...subs.map((w) => row(w))); more.append(el('i', '', '>')); more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-label', `Другие измерения: ${g.name}`); more.title = subs.map((w) => w.sub).join(', ');
     more.onclick = () => { inner.hidden = !inner.hidden; more.setAttribute('aria-expanded', !inner.hidden); thumbs(); }; box.append(more, inner); return box;
   }));
   $('people').replaceChildren(...info.people.map((p) => { const li = el('li'); li.append(el('span', '', p.name), el('span', '', chunks(p.chunks))); return li; }));
@@ -87,10 +87,10 @@ function tabs() {
   const open = (w) => { world = w; tabs(); map.setWorld(w); map.flags = pick?.world === w.id ? [{ ...pick, icon: flag() }] : []; };
   const tab = (text, on, go) => { const b = el('button', '', text); b.setAttribute('aria-pressed', on); b.onclick = go; return b; }, list = choice != null ? [] : groups(true), shown = list.find((g) => g.name === folder);
   $('tabs').replaceChildren(...list.map((g) => {
-    const main = g.head ?? g.subs[0], box = el('div', 'tab'); box.append(tab(g.name, world.group === g.name, () => { folder = null; open(main); }));
+    const main = g.head ?? g.subs[0], box = el('div', 'tab'); box.append(tab(main.name, world.group === g.name, () => { folder = null; open(main); }));
     if (g.head && g.subs.length) { const m = tab('', folder === g.name, () => { folder = folder === g.name ? null : g.name; tabs(); }); m.className = 'more'; m.append(el('i', '', '>')); m.setAttribute('aria-expanded', folder === g.name); m.setAttribute('aria-label', `Другие измерения: ${g.name}`); m.title = g.subs.map((w) => w.sub).join(', '); box.append(m); } return box;
   }));
-  $('subs').replaceChildren(...(shown ? [shown.head, ...shown.subs] : []).map((w) => tab(w.sub ?? 'Верхний мир', w.id === world.id, () => open(w))));
+  $('subs').replaceChildren(...(shown?.head ? [shown.head, ...shown.subs] : []).map((w) => tab(w.sub ?? 'Верхний мир', w.id === world.id, () => open(w))));
 }
 function enter() {
   pick = null; locked = false; world = info.worlds.find((w) => w.id === (choice ?? world?.id)) ?? info.worlds.filter((w) => w.playable)[0];
