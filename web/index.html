@@ -22,6 +22,7 @@
     <button id="how">Добавить свои чанки</button>
     <div class="pair"><button id="top">Лидеры</button><button id="name">Выбрать ник</button></div>
   </nav>
+  <p id="online"></p>
   <p class="corner" id="stats"></p><p class="corner right">Не является официальным сервисом PepeLand</p>
 </main>
 
@@ -39,6 +40,7 @@
     <p id="sAbout"></p>
     <button id="sDaily">Испытание дня</button>
     <p id="sDailyAbout"></p>
+    <p id="soloOnline" class="live"></p>
   </div>
   <footer><button id="sPlay">Играть</button><button id="sBack">Назад</button></footer>
 </section>
@@ -51,6 +53,7 @@
     <button id="nCreate">Создать комнату</button>
     <p>До 12 игроков по ссылке или коду. Режим, время и мир выбирает хозяин.</p>
     <form id="joinForm" class="pair"><input id="code" class="field" placeholder="Код комнаты" aria-label="Код комнаты" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60"><button>Войти</button></form>
+    <p id="netOnline" class="live"></p>
     <p id="netNote" class="bad" role="alert"></p>
   </div>
   <footer><button id="nBack">Назад</button></footer>
@@ -117,10 +120,32 @@
     </ol>
     <a class="button" href="/pepeguesser.jar" download>Скачать мод</a>
     <p>Отправляются блоки, биомы, освещение и ваш ник. Содержимое сундуков, тексты табличек и чанки с других серверов остаются у вас. Выключить отправку можно командой <code>/pepeguesser off</code>.</p>
+    <h3>Без мода</h3>
+    <p>Можно один раз загрузить архив с чанками Bobby. С модом удобнее: новые чанки уходят сами, а архив придётся собирать заново каждый раз.</p>
+    <button id="toArchive">Загрузить архив</button>
     <h3>Кто открыл карту</h3>
     <ul id="people"></ul>
   </div>
   <footer><button id="modBack">Назад</button></footer>
+</section>
+
+<section id="archive" class="menu" aria-labelledby="archiveTitle">
+  <h2 id="archiveTitle">Загрузить архив</h2>
+  <div class="list text">
+    <p>Подойдёт, если вы играли на PepeLand с модом Bobby. Без него игра не хранит чанки с сервера, и загружать нечего.</p>
+    <ol>
+      <li>Закройте Minecraft.</li>
+      <li>Откройте папку игры. В Prism Launcher выберите сборку и нажмите «Папка», затем откройте minecraft. В обычном лаунчере на Windows нажмите Win+R и введите <code>%appdata%\.minecraft</code></li>
+      <li>Зайдите в папку <code>.bobby</code>. Если её не видно, включите показ скрытых файлов.</li>
+      <li>Нажмите правой кнопкой на папку <code>play.pepeland.net</code> и сожмите её в ZIP. RAR и 7z не подойдут.</li>
+      <li>Выберите получившийся файл здесь и не закрывайте страницу до конца загрузки.</li>
+    </ol>
+    <input id="zipFile" type="file" accept=".zip,application/zip" hidden>
+    <button id="zipPick">Выбрать ZIP</button>
+    <div id="zipState" hidden><div class="bar xp"><i id="zipBar"></i></div><p id="zipText" role="status"></p></div>
+    <p>Архив читает сам браузер. На сайт уходят только чанки PepeLand, которых тут ещё нет, и ваш ник. Содержимое сундуков, тексты табличек и другие серверы остаются у вас.</p>
+  </div>
+  <footer><button id="archiveBack">Назад</button></footer>
 </section>
 
 <div id="loading" class="menu" role="status"><p id="loadText">Загрузка мира</p><p id="loadPct"></p><canvas id="grid" width="23" height="23"></canvas></div>

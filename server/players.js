@@ -11,7 +11,9 @@ export class Players {
         points INTEGER NOT NULL DEFAULT 0, rounds INTEGER NOT NULL DEFAULT 0, best INTEGER NOT NULL DEFAULT 0, elo INTEGER NOT NULL DEFAULT 1000, wins INTEGER NOT NULL DEFAULT 0, duels INTEGER NOT NULL DEFAULT 0);
       CREATE TABLE IF NOT EXISTS daily(day TEXT PRIMARY KEY, spots TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS daily_results(day TEXT NOT NULL, player INTEGER NOT NULL, points INTEGER NOT NULL DEFAULT 0, rounds INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day, player)) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS days(day TEXT PRIMARY KEY, rounds INTEGER NOT NULL);
     `);
+    this.solo = new Map(); // кто сейчас в одиночной игре: ключ и время последнего сигнала
     this.byToken = db.prepare('SELECT * FROM players WHERE token = ?');
   }
   hash(req) { const t = String(req.headers['x-player'] ?? ''); return /^[A-Za-z0-9_-]{32,80}$/.test(t) ? crypto.createHash('sha256').update(t).digest('hex') : null; }
@@ -25,6 +27,15 @@ export class Players {
     return this.view(this.byToken.get(h));
   }
   view(p) { return p && { id: p.id, name: p.name, points: p.points, rounds: p.rounds, best: p.best, elo: p.elo, wins: p.wins, duels: p.duels, daily: !!this.db.prepare('SELECT 1 FROM daily_results WHERE day = ? AND player = ?').get(today(), p.id) }; }
+  /** Каждый сыгранный раунд, в том числе без ника. */
+  played() { this.db.prepare('INSERT INTO days(day, rounds) VALUES(?, 1) ON CONFLICT(day) DO UPDATE SET rounds = rounds + 1').run(today()); }
+  /** Сколько людей играет прямо сейчас. Страница присылает сигнал раз в 30 секунд. */
+  online(req, playing, rooms) {
+    const h = this.hash(req), now = Date.now(); if (h) { if (playing) this.solo.set(h, now); else this.solo.delete(h); }
+    for (const [k, t] of this.solo) if (now - t > 90000) this.solo.delete(k);
+    let net = 0, waiting = 0; for (const r of rooms) { const n = [...r.players.values()].filter((p) => p.streams.size).length; if (r.ranked && r.phase === 'lobby') waiting += n; else net += n; }
+    return { solo: this.solo.size, net, waiting, today: this.db.prepare('SELECT rounds FROM days WHERE day = ?').get(today())?.rounds ?? 0 };
+  }
   scored(id, points) { this.db.prepare('UPDATE players SET points = points + ?, rounds = rounds + 1 WHERE id = ?').run(points, id); }
   finished(id, total) { this.db.prepare('UPDATE players SET best = max(best, ?) WHERE id = ?').run(total, id); }
   /** Эло после рейтинговой дуэли. Возвращает прибавку победителя. */

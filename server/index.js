@@ -90,6 +90,7 @@ async function route(req, res) {
     if ((m = p.match(/^\/api\/game\/([\w-]+)\/(\d{1,5})$/))) {
       const x = game.guess(m[1], Number(m[2]), await json(req)); if (!x) return send(res, 404, { error: 'Игра не найдена. Возможно, сайт обновился, начните новую' });
       const { r, g, again } = x;
+      if (!again) players.played();
       if (!again && g.player) {
         players.scored(g.player, r.points); if (g.mode !== 'endless' && g.guesses.length === ROUNDS && g.world == null) players.finished(g.player, g.total);
         if (g.mode === 'daily') db.prepare('UPDATE daily_results SET points = points + ?, rounds = rounds + 1 WHERE day = ? AND player = ?').run(r.points, g.day, g.player);
@@ -107,6 +108,7 @@ async function route(req, res) {
   if (p === '/api/info') return send(res, 200, { worlds: game.publicWorlds(), people: contributors(), blocks: blockData().count });
   if (p === '/api/blocks') { res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Encoding': 'gzip', 'Cache-Control': 'no-cache', ETag: `"b${blockData().count}"` }); return res.end(blockData().gz); }
   if (p === '/api/me') return send(res, 200, players.view(players.get(req)));
+  if (p === '/api/online') return send(res, 200, players.online(req, url.searchParams.has('play'), rooms.rooms.values()));
   if (p === '/api/top') return send(res, 200, players.top());
   if (p === '/api/mod') return sendFile(res, path.join(root, 'dist', 'latest.json'), 'no-cache');
   if ((m = p.match(/^\/api\/room\/(\w+)\/(events|scene)$/))) {

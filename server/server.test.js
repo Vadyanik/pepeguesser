@@ -7,7 +7,7 @@ import zlib from 'node:zlib';
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'pepeguesser-'));
 const { open } = await import('./store.js'), { Blocks, HIDDEN } = await import('./blocks.js'), { Uploads, Refuse } = await import('./upload.js');
-const { readNbt } = await import('./nbt.js'), { decode, convert, openBlob } = await import('./chunk.js'), { score } = await import('./game.js'), { decodePng, encodePng } = await import('./png.js');
+const { readNbt } = await import('./nbt.js'), { decode, caveTop, convert, openBlob } = await import('./chunk.js'), { score } = await import('./game.js'), { decodePng, encodePng } = await import('./png.js');
 const db = open(), blocks = new Blocks(db);
 
 // ---- маленький писатель NBT ----
@@ -33,6 +33,11 @@ test('чанк: видимое остаётся, замурованное скр
   assert.equal(b.id(3, 5, 3), HIDDEN);
   assert.equal(b.id(5, 3, 5), HIDDEN, 'руда не уходит в браузер');
   assert.equal(b.light(3, 9, 3) >> 4, 15);
+});
+test('чанк: тень под крышей видна, пещеры ниже земли скрыты', () => {
+  const c = (caves) => { const d = decode(readNbt(chunk(0, 0)), blocks); d.secs.get(0).sky.fill(0); d.caves = caves; return d; };
+  assert.equal(openBlob(convert(c(0), () => c(0), blocks).blob).id(3, 9, 3), 0); assert.equal(openBlob(convert(c(56), () => c(56), blocks).blob).id(3, 9, 3), HIDDEN);
+  assert.equal(caveTop([1, 2]), 56); assert.equal(caveTop(Array(4800).fill(0)), -8); assert.equal(caveTop(Array(4800).fill(67)), 56);
 });
 test('загрузка: приём, повтор, обновление, название мира', async () => {
   const changes = [], u = new Uploads(db, (m) => changes.push(m)), who = u.person(req());
@@ -107,4 +112,11 @@ test('миры: подмиры лежат в папке своего мира', 
   const { label, sub } = await import('./store.js'), w = (dim, name = 'Постройки #2') => ({ name, dim: `minecraft:${dim}` });
   assert.deepEqual(['overworld', 'the_nether', 'world_art'].map((d) => [label(w(d)), sub(w(d))]), [['Постройки #2', null], ['Постройки #2, Незер', 'Незер'], ['Постройки #2, Мир артов', 'Мир артов']]);
   assert.equal(sub(w('the_end', 'Энд')), null);
+});
+
+test('онлайн: только настоящие игроки', () => {
+  const hub = new Rooms(fake(), players), A = players.byToken.get(players.hash(key('a'))), B = players.byToken.get(players.hash(key('b'))), on = (c, play) => players.online(key(c), play, hub.rooms.values());
+  assert.deepEqual([on('x', false).solo, on('x', true).solo, on('x', true).solo, on('y', true).solo, on('y', false).solo], [0, 1, 1, 2, 1]);
+  const a = enter(hub, hub.match(A), A); assert.deepEqual([on('x', true).waiting, on('x', true).net], [1, 0]); enter(hub, hub.match(B), B); assert.deepEqual([on('x', true).waiting, on('x', true).net], [0, 2]); a.room.close();
+  players.solo.set('старый', Date.now() - 100000); assert.equal(on('x', false).solo, 0); const n = on('x', false).today; players.played(); assert.equal(on('x', false).today, n + 1);
 });

@@ -60,7 +60,7 @@ export class Uploads {
     if (!Array.isArray(m?.chunks) || m.chunks.length > 4096) throw new Refuse(400, 'Неверный список чанков');
     const w = this.world(m, person), want = [];
     m.chunks.forEach((c, i) => { if (!Array.isArray(c) || !c.every(Number.isInteger)) throw new Refuse(400, 'Неверный список чанков'); const r = this.q.ts.get(w.id, c[0], c[1]); if (!r || c[2] > r.ts + REFRESH) want.push(i); });
-    return { want };
+    return { want, name: w.name };
   }
   async upload(body, person) {
     if (this.size > MAX_DB) throw new Refuse(507, 'На сервере кончилось место');

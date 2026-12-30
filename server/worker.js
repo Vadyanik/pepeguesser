@@ -4,7 +4,7 @@ import zlib from 'node:zlib';
 import { open, tx } from './store.js';
 import { readNbt } from './nbt.js';
 import { Blocks } from './blocks.js';
-import { decode, convert } from './chunk.js';
+import { decode, convert, caveTop } from './chunk.js';
 
 const db = open(), blocks = new Blocks(db);
 const getRaw = db.prepare('SELECT raw FROM chunks WHERE world = ? AND x = ? AND z = ?');
@@ -15,12 +15,18 @@ const next = db.prepare('SELECT world, x, z FROM dirty ORDER BY world, x >> 3, z
 
 const mark = db.prepare('INSERT OR IGNORE INTO dirty SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM chunks WHERE world = ? AND x = ? AND z = ?)');
 
+const surfs = db.prepare('SELECT surf FROM chunks WHERE world = ? AND surf IS NOT NULL ORDER BY (x * 7919 + z * 104729) % 1009, x, z LIMIT 300'), tops = new Map();
+/** Граница пещер мира по средней высоте уже обработанных чанков. Пока их мало, пробуем снова. */
+function caves(w) {
+  if (tops.has(w)) return tops.get(w); const h = []; for (const r of surfs.all(w)) { const s = Buffer.from(r.surf); for (let q = 0; q < 256; q += 17) h.push(s.readInt16LE(768 + q * 2)); }
+  const enough = h.length >= 2000, top = caveTop(h); if (enough) tops.set(w, top); return top;
+}
 const cache = new Map();
 function load(w, x, z) {
   const k = `${w},${x},${z}`; let c = cache.get(k);
   if (c !== undefined) { cache.delete(k); cache.set(k, c); return c; }
   const r = getRaw.get(w, x, z);
-  try { c = r ? decode(readNbt(Buffer.from(zlib.zstdDecompressSync(r.raw))), blocks) : null; } catch { c = null; }
+  try { c = r ? decode(readNbt(Buffer.from(zlib.zstdDecompressSync(r.raw))), blocks) : null; if (c) c.caves = caves(w); } catch { c = null; }
   cache.set(k, c); if (cache.size > 160) cache.delete(cache.keys().next().value);
   return c;
 }

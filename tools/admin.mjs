@@ -1,8 +1,10 @@
 // Обслуживание базы. Сервер на время rebuild и ban лучше остановить.
-//   node tools/admin.mjs stats | rebuild | rename <id мира> <название> | ban <id участника> | unban <id участника>
+//   node tools/admin.mjs stats | refresh | rebuild | rename <id мира> <название> | ban <id участника> | unban <id участника>
 import { open, tx, label } from '../server/store.js';
 const db = open(), [cmd, a, ...rest] = process.argv.slice(2);
 if (cmd === 'rebuild') tx(db, () => db.exec('DELETE FROM tiles; DELETE FROM states; UPDATE chunks SET blob = NULL, surf = NULL; INSERT OR IGNORE INTO dirty SELECT world, x, z FROM chunks'));
+// refresh пересчитывает чанки постепенно, старые данные работают до замены. Начинается после перезапуска сервера
+else if (cmd === 'refresh') db.exec('INSERT OR IGNORE INTO dirty SELECT world, x, z FROM chunks');
 else if (cmd === 'rename') db.prepare('UPDATE worlds SET name = ? WHERE id = ?').run(rest.join(' '), Number(a));
 else if (cmd === 'ban') tx(db, () => {
   // чанки, которые человек прислал последним, удаляются; соседи пересчитываются

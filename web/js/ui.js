@@ -8,7 +8,7 @@ export const chunks = (n) => `${num(n)} ${plural(n, 'чанк', 'чанка', '�
 export const bar = (id, v) => { $(id).style.width = `${Math.max(0, Math.min(1, v)) * 100}%`; };
 
 // ключ игрока живёт в браузере и заменяет пароль
-let key; try { key = localStorage.player ??= [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join(''); } catch { key = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+export let key; try { key = localStorage.player ??= [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join(''); } catch { key = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
 export async function api(url, data) {
   const headers = { 'X-Player': key }; if (data !== undefined) headers['Content-Type'] = 'application/json';
   let r; try { r = await fetch(url, data === undefined ? { headers } : { method: 'POST', headers, body: JSON.stringify(data) }); } catch { throw new Error('Нет связи с сервером'); }

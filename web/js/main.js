@@ -1,6 +1,6 @@
 import { View } from './view.js';
 import { WorldMap } from './map.js';
-import { $, el, num, blocks, chunks, bar, api, json, clock, cycle, TIMES, user, loadMe, askNick } from './ui.js';
+import { $, el, num, plural, blocks, chunks, bar, api, json, clock, cycle, TIMES, user, key, loadMe, askNick } from './ui.js';
 import { createRoom } from './room.js';
 
 const body = document.body, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,7 +38,7 @@ async function scene(url, quiet) {
 const SPLASH = ['Ты где вообще?!', '100% блоков!', 'Bobby всё помнит!', 'Это точно не спавн!', 'Север там, где стрелка!', 'Без читов на координаты!', 'Опять пустыня!', 'Смотри на деревья!', 'F3 не поможет!', 'Осторожно, Незер!', 'Чанк за чанком!', 'Теперь по сети!', 'Бесконечно бесконечно!'];
 async function refresh() { info = await json('/api/info'); lists(); }
 async function home() {
-  screen('home'); game = null; clock.stop(); $('error').hidden = true; $('loading').classList.remove('on'); $('splash').textContent = SPLASH[Math.floor(Math.random() * SPLASH.length)];
+  screen('home'); game = null; online(); clock.stop(); $('error').hidden = true; $('loading').classList.remove('on'); $('splash').textContent = SPLASH[Math.floor(Math.random() * SPLASH.length)];
   try {
     await Promise.all([refresh(), loadMe()]);
     // фон титульного экрана: настоящее место с карты
@@ -68,12 +68,22 @@ function lists() {
 }
 function pickWorld(ok, no) { picked = ok; back = no; screen('worlds'); thumbs(); }
 
+// ---------- кто сейчас играет ----------
+const people = (n) => `${num(n)} ${plural(n, 'человек', 'человека', 'человек')}`;
+async function online() {
+  let o; try { o = await json(`/api/online${game && !room.on && ['round', 'result'].includes(body.dataset.screen) ? '?play' : ''}`); } catch { return; }
+  const all = o.solo + o.net + o.waiting, today = o.today ? `Сегодня сыграно ${num(o.today)} ${plural(o.today, 'раунд', 'раунда', 'раундов')}` : '';
+  $('online').textContent = [all ? `Сейчас ${plural(all, 'играет', 'играют', 'играют')} ${people(all)}` : '', today].filter(Boolean).join('. ');
+  $('soloOnline').textContent = o.solo ? `Сейчас в одиночной игре ${people(o.solo)}` : ''; $('netOnline').textContent = [o.waiting ? `Ищут соперника: ${num(o.waiting)}` : '', o.net ? `Играют по сети: ${num(o.net)}` : ''].filter(Boolean).join('. ');
+}
+setInterval(online, 30000);
+
 // ---------- одиночная игра ----------
 const save = () => { try { localStorage.setup = JSON.stringify(setup); } catch { /* приватный режим */ } };
 const ABOUT = { classic: 'Пять мест подряд. До 5 000 очков за каждое.', endless: 'Раунды идут, пока вы сами не остановитесь.' };
 const showSetup = [cycle('sMode', 'Режим', [['classic', '5 раундов'], ['endless', 'бесконечный']], () => setup.mode, (v) => { setup.mode = v; $('sAbout').textContent = ABOUT[v]; save(); }), cycle('sTime', 'Время', TIMES, () => setup.limit, (v) => { setup.limit = v; save(); })];
 function single() {
-  screen('single'); showSetup.forEach((f) => f()); if (info && !info.worlds.some((w) => w.id === setup.world && w.playable)) setup.world = null;
+  screen('single'); online(); showSetup.forEach((f) => f()); if (info && !info.worlds.some((w) => w.id === setup.world && w.playable)) setup.world = null;
   $('sWorld').textContent = `Мир: ${worldName(setup.world)}`; $('sAbout').textContent = ABOUT[setup.mode]; const done = user.me?.daily; $('sDaily').disabled = !!done; $('sDailyAbout').textContent = done ? 'Сегодня вы уже сыграли. Новые места появятся в полночь по Москве.' : 'Пять мест, одинаковых для всех. 2 минуты на раунд, одна попытка в день.'; $('sPlay').focus();
 }
 async function start(o) {
@@ -100,6 +110,7 @@ async function round() {
   const g = game, endless = g.rounds == null, title = endless ? `Раунд ${g.n + 1}` : `Раунд ${g.n + 1} из ${g.rounds}`; enter(); $('foes').replaceChildren();
   clock.set(title, null); bar('roundBar', endless || g.limit ? 1 : (g.n + 1) / g.rounds); $('total').textContent = num(sumOf()); bar('totalBar', endless ? (sumOf() % 25000) / 25000 : sumOf() / (g.rounds * 5000));
   $('leave').textContent = results.length ? 'Закончить игру' : 'Выйти в главное меню';
+  if (!g.n) online();
   try { if ((await scene(`/api/game/${g.id}/${g.n}`)) && game === g) { view.enabled = $('pause').hidden; if (g.limit) clock.set(title, g.limit, g.limit, () => answer(true)); } } catch (e) { if (game === g) fail(e.message, e.status === 404 ? home : round); }
 }
 async function answer(late) {
@@ -146,9 +157,28 @@ const room = createRoom({
   lock(text) { locked = !!text; $('guess').disabled = locked || !pick; $('guess').textContent = text ?? (pick ? 'Я здесь' : 'Поставьте флажок'); },
   lost(text) { net(); $('netNote').textContent = text; },
 });
-function net() { game = null; token++; $('loading').classList.remove('on'); $('view').classList.remove('wait'); $('netNote').textContent = ''; screen('net'); }
+function net() { game = null; token++; $('loading').classList.remove('on'); $('view').classList.remove('wait'); $('netNote').textContent = ''; screen('net'); online(); }
 async function connect(url) { if (!(await askNick())) return; $('netNote').textContent = ''; try { if (!info) await refresh(); game = null; token++; await room.open(url); } catch (e) { screen('net'); $('netNote').textContent = e.message; } }
 const joinCode = (c) => connect(`/api/room/${encodeURIComponent(c)}/join`);
+
+// ---------- архив с чанками без мода ----------
+let sender = null;
+function archiveDone(text, bad) { sender?.terminate(); sender = null; $('zipPick').textContent = 'Выбрать ZIP'; $('zipText').textContent = text; $('zipText').className = bad ? 'bad' : ''; }
+function sendArchive(file) {
+  const w = (sender = new Worker('/js/bobby.js', { type: 'module' })); $('zipState').hidden = false; $('zipPick').textContent = 'Остановить'; $('zipText').className = ''; $('zipText').textContent = 'Читаем архив'; bar('zipBar', 0); let last = { sent: 0 };
+  w.onerror = () => archiveDone('Браузер не смог прочитать архив. Обновите его или попробуйте другой', true);
+  w.onmessage = ({ data: m }) => {
+    if (sender !== w) return; last = m; const had = m.had ? ` Уже были на карте: ${num(m.had)}.` : ''; if (m.part != null) bar('zipBar', m.part);
+    if (m.error) return archiveDone(`${m.error}.${m.sent ? ` Успели отправить ${chunks(m.sent)}.` : ''}`, true);
+    if (!m.done) { $('zipText').textContent = `Отправлено ${chunks(m.sent)}.${had}`; return; }
+    archiveDone([m.sent ? `Готово, спасибо! Вы добавили ${chunks(m.sent)}. На карте они появятся через несколько минут.` : 'Готово. Новых чанков в архиве не нашлось.', had, m.unnamed ? ` Из них ${num(m.unnamed)} в мире, названия которого сайт пока не знает. Он откроется, когда туда зайдёт кто-нибудь с модом.` : '', m.bad ? ` Не прочитано: ${num(m.bad)}.` : '', m.mixed ? ' Папку 0 пропустили: в ней Bobby смешал разные миры.' : ''].join('')); refresh().catch(() => {});
+  };
+  w.postMessage({ file, token: key, name: user.me.name });
+}
+$('toArchive').onclick = () => screen('archive'); $('archiveBack').onclick = () => screen('mod');
+$('zipPick').onclick = async () => { if (sender) return archiveDone('Загрузка остановлена. Отправленное сохранилось, можно продолжить с тем же архивом.'); if (await askNick()) $('zipFile').click(); };
+$('zipFile').onchange = () => { const f = $('zipFile').files[0]; $('zipFile').value = ''; if (f) sendArchive(f); };
+addEventListener('beforeunload', (e) => { if (sender) e.preventDefault(); });
 
 // ---------- кнопки ----------
 const pause = (on) => { $('pause').hidden = !on; view.enabled = !on; if (on) $('resume').focus(); };
@@ -165,7 +195,7 @@ $('mapToggle').onclick = () => { $('mapToggle').textContent = $('panel').classLi
 user.onChange = () => { $('name').textContent = user.me ? `Ник: ${user.me.name}` : 'Выбрать ник'; };
 addEventListener('keydown', (e) => {
   const s = body.dataset.screen; if (e.key === 'Escape' && !$('nick').hidden) return $('nickCancel').click(); if (e.repeat || !$('error').hidden || !$('nick').hidden || $('loading').classList.contains('on')) return;
-  if (e.key === 'Escape') { if (s === 'round') pause($('pause').hidden); else ({ worlds: $('worldsBack'), mod: $('modBack'), leaders: $('topBack'), single: $('sBack'), net: $('nBack') })[s]?.click(); }
+  if (e.key === 'Escape') { if (s === 'round') pause($('pause').hidden); else ({ worlds: $('worldsBack'), mod: $('modBack'), archive: $('archiveBack'), leaders: $('topBack'), single: $('sBack'), net: $('nBack') })[s]?.click(); }
   if (s !== 'round' || !$('pause').hidden) return; if (e.code === 'KeyM') $('panel').classList.toggle('wide'); if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); answer(); }
 });
 addEventListener('hashchange', () => { const c = location.hash.slice(1); if (/^\w{5}$/.test(c) && c !== room.state?.code) joinCode(c); });

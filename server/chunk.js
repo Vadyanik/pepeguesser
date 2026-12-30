@@ -45,13 +45,17 @@ export function decode(nbt, blocks) {
   return { secs, y0, y1, hasSky };
 }
 
+/** Ниже этой высоты тьма считается пещерой и вырезается. Выше бывают постройки: под большой крышей
+ *  света неба тоже нет, но место видно снаружи. Уровень земли у миров разный: где-то 64, где-то 0. */
+export const caveTop = (heights) => (heights.length < 2000 ? 56 : Math.floor((heights.sort((p, q) => p - q)[heights.length >> 1] - 8) / 8) * 8);
+
 /** Вид каждой клетки: 0 прозрачное, 1 непрозрачное, 2 тьма (пещера без света неба). */
 function kinds(c, L) {
   if (c.kind) return c.kind;
   const k = new Uint8Array((c.y1 - c.y0 + 1) * 4096);
   for (let y = c.y0, o = 0; y <= c.y1; y++, o += 4096) {
     const s = c.secs.get(y); if (!s?.ids) continue;
-    for (let i = 0; i < 4096; i++) { const st = L[s.ids[i]]; k[o + i] = st.opaque ? 1 : c.hasSky && s.sky[i] === 0 && !st.parts.length ? 2 : 0; }
+    for (let i = 0; i < 4096; i++) { const st = L[s.ids[i]]; k[o + i] = st.opaque ? 1 : c.hasSky && y * 16 + (i >> 8) < (c.caves ?? 56) && s.sky[i] === 0 && !st.parts.length ? 2 : 0; }
   }
   return (c.kind = k);
 }

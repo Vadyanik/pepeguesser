@@ -28,11 +28,12 @@ nav { display: grid; gap: calc(4 * var(--p)); width: min(calc(200 * var(--p)), 1
 h1 { position: relative; width: min(760px, 92vw); margin-bottom: max(28px, 8vh); } h1 img { display: block; width: 100%; image-rendering: auto; }
 #splash { position: absolute; left: 84%; top: 100%; white-space: nowrap; color: #ff0; text-shadow: var(--p) var(--p) 0 #3f3f00; transform: translate(-50%, -50%) rotate(-20deg); animation: splash .5s infinite alternate ease-in-out; font-size: calc(8 * var(--p)); }
 @keyframes splash { from { scale: 1.32; } to { scale: 1.22; } }
+#online { margin-top: calc(8 * var(--p)); text-align: center; color: #ff5; } .form p.live { color: #ff5; }
 .corner { position: absolute; left: calc(2 * var(--p)); bottom: var(--p); } .corner.right { left: auto; right: calc(2 * var(--p)); }
 
 /* ---------- экраны меню: затемнённый размытый вид, как в игре ---------- */
 .menu { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; background: url(/gui/menu.png) 0 0 / calc(16 * var(--p)); image-rendering: pixelated; backdrop-filter: blur(6px); }
-.menu[hidden], body:not([data-screen=worlds]) #worldsScreen, body:not([data-screen=single]) #single, body:not([data-screen=net]) #netScreen, body:not([data-screen=search]) #search, body:not([data-screen=lobby]) #lobby, body:not([data-screen=leaders]) #leaders, body:not([data-screen=mod]) #mod, body:not([data-screen=result]) #result, body:not([data-screen=final]) #final { display: none; }
+.menu[hidden], body:not([data-screen=worlds]) #worldsScreen, body:not([data-screen=single]) #single, body:not([data-screen=net]) #netScreen, body:not([data-screen=search]) #search, body:not([data-screen=lobby]) #lobby, body:not([data-screen=leaders]) #leaders, body:not([data-screen=mod]) #mod, body:not([data-screen=archive]) #archive, body:not([data-screen=result]) #result, body:not([data-screen=final]) #final { display: none; }
 .menu h2 { padding: calc(12 * var(--p)) 16px; line-height: 1; text-align: center; }
 .menu footer { display: flex; justify-content: center; gap: calc(4 * var(--p)); width: 100%; padding: calc(7 * var(--p)) 12px; } footer button { width: calc(150 * var(--p)); flex: 0 1 auto; }
 .list { flex: 1; min-height: 0; width: 100%; overflow-y: auto; padding: calc(6 * var(--p)) 12px; background: url(/gui/list.png) 0 0 / calc(16 * var(--p)); border: solid; border-width: calc(2 * var(--p)) 0; border-image: linear-gradient(#0008, #fff2) 1; scrollbar-color: #c0c0c0 #000; scrollbar-width: thin; }
@@ -44,7 +45,8 @@ h1 { position: relative; width: min(760px, 92vw); margin-bottom: max(28px, 8vh);
 .world:disabled { border-image: none; } .world:disabled canvas { opacity: .5; }
 .group { position: relative; } .group > .world { width: 100%; padding-right: calc(28 * var(--p)); } .group > .more { position: absolute; right: calc(5 * var(--p)); top: calc(14 * var(--p)); width: calc(20 * var(--p)); padding: 0; } .inner { padding-left: calc(16 * var(--p)); border-left: calc(2 * var(--p)) solid #fff3; margin: 0 0 calc(4 * var(--p)) calc(8 * var(--p)); } .inner .world { width: 100%; }
 .more i { display: block; font-style: normal; } .more[aria-expanded=true] i { rotate: 90deg; }
-.text { line-height: 1.5; } .text > * { margin-bottom: calc(8 * var(--p)); } .text ol { padding-left: calc(14 * var(--p)); } .text li { margin-bottom: calc(3 * var(--p)); } .text h3, code { color: #ff5; } code { font: inherit; } .text .button { width: calc(150 * var(--p)); }
+.text { line-height: 1.5; } .text > * { margin-bottom: calc(8 * var(--p)); } .text ol { padding-left: calc(14 * var(--p)); } .text li { margin-bottom: calc(3 * var(--p)); } .text h3, code { color: #ff5; } code { font: inherit; } .text .button, #toArchive, #zipPick { width: calc(150 * var(--p)); }
+#zipText { margin-top: calc(4 * var(--p)); } #zipText.bad { color: #ff5555; }
 #people { list-style: none; padding: 0; } #people li { display: flex; justify-content: space-between; } #people span + span { color: var(--dim); }
 #pause { justify-content: center; } #pause nav { padding: 0 12px; }
 

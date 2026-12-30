@@ -77,7 +77,7 @@ class Room {
   }
   reveal() {
     if (this.phase !== 'play') return; const list = this.alive();
-    for (const p of list) { p.last = this.hub.game.judge(this.spot, p.guess ?? null); p.points += p.last.points; this.hub.players.scored(p.id, p.last.points); }
+    for (const p of list) { p.last = this.hub.game.judge(this.spot, p.guess ?? null); p.points += p.last.points; this.hub.players.scored(p.id, p.last.points); this.hub.players.played(); }
     this.answer = this.hub.game.judge(this.spot, null).answer; const best = Math.max(...list.map((p) => p.last.points)), k = this.mult();
     if (this.settings.mode === 'duel') for (const p of list) { p.last.damage = Math.round((best - p.last.points) * k); p.hp = Math.max(0, p.hp - p.last.damage); if (!p.hp) p.out = true; }
     this.idle = list.some((p) => p.guess) ? 0 : this.idle + 1;
