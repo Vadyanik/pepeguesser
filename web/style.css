@@ -31,6 +31,8 @@ h1 { position: relative; width: min(760px, 92vw); margin-bottom: max(28px, 8vh);
 #online { margin-top: calc(8 * var(--p)); text-align: center; color: #ff5; } .form p.live { color: #ff5; }
 .corner { position: absolute; left: calc(2 * var(--p)); bottom: var(--p); } .corner.right { left: auto; right: calc(2 * var(--p)); }
 
+.corner.right { text-align: right; } .corner a, .text p a { color: #fff; text-decoration: underline; text-underline-offset: calc(2 * var(--p)); pointer-events: auto; } .corner a:hover, .corner a:focus-visible, .text p a:hover, .text p a:focus-visible { color: #ff5; outline: none; } .corner a { display: block; }
+
 /* ---------- экраны меню: затемнённый размытый вид, как в игре ---------- */
 .menu { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; background: url(/gui/menu.png) 0 0 / calc(16 * var(--p)); image-rendering: pixelated; backdrop-filter: blur(6px); }
 .menu[hidden], body:not([data-screen=worlds]) #worldsScreen, body:not([data-screen=single]) #single, body:not([data-screen=net]) #netScreen, body:not([data-screen=search]) #search, body:not([data-screen=lobby]) #lobby, body:not([data-screen=leaders]) #leaders, body:not([data-screen=mod]) #mod, body:not([data-screen=archive]) #archive, body:not([data-screen=result]) #result, body:not([data-screen=final]) #final { display: none; }
@@ -97,7 +99,7 @@ h1 { position: relative; width: min(760px, 92vw); margin-bottom: max(28px, 8vh);
 #grid { width: calc(115 * var(--p)); height: calc(115 * var(--p)); } #error button { width: calc(150 * var(--p)); }
 
 @media (max-width: 760px), (max-height: 520px) {
-  .corner.right { display: none; } #splash { font-size: calc(6 * var(--p)); left: 76%; top: 112%; } .form div.pair { flex-direction: column; } .form div.pair > * { flex: none; } #home { padding-top: 12vh; }
+  .corner.right span { display: none; } #splash { font-size: calc(6 * var(--p)); left: 76%; top: 112%; } .form div.pair { flex-direction: column; } .form div.pair > * { flex: none; } #home { padding-top: 12vh; }
   .boss { left: auto; right: 12px; translate: none; justify-items: end; } .boss .bar { width: calc(90 * var(--p)); } .tabs { flex-wrap: wrap; } #standings { max-height: calc(48 * var(--p)); } #foes { right: 12px; } #foes, #standings { grid-template-columns: minmax(0, 1fr); width: auto; } #foes li { gap: calc(2 * var(--p)); width: fit-content; max-width: 100%; } #standings li { text-align: left; gap: calc(2 * var(--p)); } #standings b { flex: 1; min-width: 0; }  #standings .level { min-width: 0; }
   .crosshair { display: none; }
   .status { left: 12px; translate: none; justify-items: start; bottom: max(12px, env(safe-area-inset-bottom)); } .status .bar { width: calc(80 * var(--p)); } #total { margin-left: calc(4 * var(--p)); }

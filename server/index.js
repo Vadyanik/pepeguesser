@@ -123,7 +123,11 @@ async function route(req, res) {
     res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=120' }); return res.end(png);
   }
   if (/^\/(tiles\.png|clouds\.png|minecraft\.woff2|gui\/\w+\.png)$/.test(p)) return sendFile(res, path.join(root, 'assets-built', p), 'public, max-age=86400');
-  if (p === '/pepeguesser.jar') return sendFile(res, path.join(root, 'dist', 'pepeguesser.jar'), 'no-cache');
+  if (p === '/pepeguesser.jar') {
+    // сам файл лежит в релизах GitHub; адрес последней версии записан при выпуске
+    let to = 'https://github.com/Vadyanik/pepeguesser/releases/latest'; try { to = JSON.parse(fs.readFileSync(path.join(root, 'dist', 'latest.json'), 'utf8')).jar ?? to; } catch { /* релиза ещё не было */ }
+    res.writeHead(302, { Location: to, 'Cache-Control': 'no-cache' }); return res.end();
+  }
   const file = path.normalize(path.join(root, 'web', p === '/' ? 'index.html' : decodeURIComponent(p)));
   if (!file.startsWith(path.join(root, 'web') + path.sep)) throw new Refuse(404, 'Не найдено');
   return sendFile(res, file, p.startsWith('/fonts/') ? 'public, max-age=31536000' : 'no-cache');
